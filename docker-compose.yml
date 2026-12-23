@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    container_name: events_ticketing
+    image: mongo:8
+      
+    ports:
+      - "127.0.0.1:27021:27017"
+    volumes:
+      - "events_ticketing_data:/data/db"
+volumes:
+  events_ticketing_data:
