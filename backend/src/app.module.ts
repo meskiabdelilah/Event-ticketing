@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { EventsModule } from './events/events.module';
 
 @Module({
   imports: [
@@ -11,10 +12,11 @@ import { MongooseModule } from '@nestjs/mongoose';
     }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
-      useFactory:  (config: ConfigService) => ({
-        uri: config.get<string>("MONGODBURI")
-      })
-    })
+      useFactory: (config: ConfigService) => ({
+        uri: config.get<string>('MONGODBURI'),
+      }),
+    }),
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
