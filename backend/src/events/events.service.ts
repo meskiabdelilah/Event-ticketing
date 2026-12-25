@@ -1,8 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Param } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Event } from './schemas/event.schema';
+import { eventNames } from 'process';
+import { UpdateEventDto } from './dto/update-event.dto';
 
 @Injectable()
 export class EventsService {
@@ -26,6 +28,23 @@ export class EventsService {
     }
 
     async findAll() {
-        return this.eventsModel.find()
+        return  await this.eventsModel.find()
+    }
+
+    async findById(id: string) {
+        const event =  await this.eventsModel.findById(id) 
+        if (!event) {
+            throw new HttpException("event not found",HttpStatus.NOT_FOUND)
+        }
+        return event
+    }
+
+    async updateEvent(id: string, data: UpdateEventDto){
+        const event = await this.eventsModel.findById(id)
+        if (!event) {
+            throw new HttpException("event nout foun ",HttpStatus.NOT_FOUND )
+        }
+
+        return this.eventsModel.findByIdAndUpdate(id,data,{runValidators:true,returnDocument:"after"})
     }
 }
