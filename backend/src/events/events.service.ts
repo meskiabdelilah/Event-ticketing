@@ -11,7 +11,7 @@ export class EventsService {
 
         const startDate = new Date(data.startDate)
         const endDate   = new Date(data.endDate)
-        if (startDate >= endDate) {
+        if (startDate >=  endDate) {
             throw new BadRequestException("End date must be after start date");
         }
         const eventTickets = data.ticketCategories;
