@@ -24,4 +24,8 @@ export class EventsService {
         }
         return this.eventsModel.create(eventData)
     }
+
+    async findAll() {
+        return this.eventsModel.find()
+    }
 }
