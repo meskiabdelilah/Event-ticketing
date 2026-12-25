@@ -45,6 +45,19 @@ export class EventsService {
             throw new HttpException("event nout foun ",HttpStatus.NOT_FOUND )
         }
 
-        return this.eventsModel.findByIdAndUpdate(id,data,{runValidators:true,returnDocument:"after"})
+        return await this.eventsModel.findByIdAndUpdate(id,data,{runValidators:true,returnDocument:"after"})
+    }
+        
+    async deleteEvent(id: string){
+        const event = await this.eventsModel.findById(id)
+        if (!event) {
+            throw new HttpException("event nout foun ",HttpStatus.NOT_FOUND )
+        }
+
+        const deleteEvnet = await this.eventsModel.findByIdAndDelete(id)
+        return {
+            data: deleteEvnet,
+            message: "deleted successfully "
+        }
     }
 }

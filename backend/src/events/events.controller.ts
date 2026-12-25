@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { retry } from 'rxjs';
 
 @Controller('events')
 export class EventsController {
@@ -27,4 +28,8 @@ export class EventsController {
         return this.eventService.updateEvent(id, data, )
     }
 
+    @Delete("/:id")
+    deleteEvent(@Param("id", ParseObjectIdPipe)id: string,){
+        return this.eventService.deleteEvent(id)
+    }
 }
