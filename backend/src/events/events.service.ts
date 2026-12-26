@@ -42,7 +42,10 @@ export class EventsService {
   async findAll(queries: QueryEventsDto) {
     if (queries.from && queries.to) {
       if (new Date(queries.from) > new Date(queries.to)) {
-        throw new HttpException('from must be before or equal to to', HttpStatus.BAD_REQUEST,);
+        throw new HttpException(
+          'from must be before or equal to to',
+          HttpStatus.BAD_REQUEST,
+        );
       }
     }
     const filter: FilterType = {};
@@ -100,11 +103,14 @@ export class EventsService {
       throw new HttpException('event nout foun ', HttpStatus.NOT_FOUND);
     }
 
-    const startDate = new Date(data.startDate ?? event.startDate)
-    const endDate = new Date(data.endDate ?? event.endDate)
+    const startDate = new Date(data.startDate ?? event.startDate);
+    const endDate = new Date(data.endDate ?? event.endDate);
 
     if (startDate >= endDate) {
-        throw new HttpException("", HttpStatus.BAD_REQUEST)
+      throw new HttpException(
+        'End date must be after start date',
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     return await this.eventsModel.findByIdAndUpdate(id, data, {
