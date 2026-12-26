@@ -3,7 +3,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Event } from './schemas/event.schema';
-import { eventNames } from 'process';
+import { env, eventNames } from 'process';
 import { UpdateEventDto } from './dto/update-event.dto';
 
 type FilterType = {
@@ -60,8 +60,22 @@ export class EventsService {
                 filter.startDate.$lte = new Date(queries.to)
             }
         }
+
+        const page = Number(queries.page ?? 1);
+        const limit = Number(queries.limit ?? 10);
+        const skip = (page - 1) * limit;
         
-        return  await this.eventsModel.find(filter)
+         const events =  await this.eventsModel.find(filter).sort({_id: 1}).skip(skip).limit(limit);
+         const total = await this.eventsModel.countDocuments(filter);
+         const totalPages = Math.ceil(total/limit);
+
+         return {
+            data: events,
+            page: page,
+            limit: limit,
+            total: total,
+            totalPages: totalPages
+         } 
     }
 
     async findById(id: string) {
