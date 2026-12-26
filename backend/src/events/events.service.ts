@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable} from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -22,7 +22,10 @@ export class EventsService {
     const startDate = new Date(data.startDate);
     const endDate = new Date(data.endDate);
     if (startDate >= endDate) {
-      throw new HttpException("End date must be after start date", HttpStatus.BAD_REQUEST)
+      throw new HttpException(
+        'End date must be after start date',
+        HttpStatus.BAD_REQUEST,
+      );
     }
     const eventTickets = data.ticketCategories;
     const ticketCategories = eventTickets.map((eventTicket) => {
@@ -39,7 +42,7 @@ export class EventsService {
   async findAll(queries: QueryEventsDto) {
     if (queries.from && queries.to) {
       if (new Date(queries.from) > new Date(queries.to)) {
-      throw new HttpException("from must be before or equal to to", HttpStatus.BAD_REQUEST)
+        throw new HttpException('from must be before or equal to to', HttpStatus.BAD_REQUEST,);
       }
     }
     const filter: FilterType = {};
@@ -95,6 +98,13 @@ export class EventsService {
     const event = await this.eventsModel.findById(id);
     if (!event) {
       throw new HttpException('event nout foun ', HttpStatus.NOT_FOUND);
+    }
+
+    const startDate = new Date(data.startDate ?? event.startDate)
+    const endDate = new Date(data.endDate ?? event.endDate)
+
+    if (startDate >= endDate) {
+        throw new HttpException("", HttpStatus.BAD_REQUEST)
     }
 
     return await this.eventsModel.findByIdAndUpdate(id, data, {
