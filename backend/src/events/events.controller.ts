@@ -3,6 +3,7 @@ import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { QueryEventsDto } from './dto/query-events.dto';
 
 @Controller('events')
 export class EventsController {
@@ -13,7 +14,7 @@ export class EventsController {
     }
 
     @Get()
-    findAll(@Query() queries: Partial<{search: string ,category: string, page: string, limit: number}>){
+    findAll(@Query() queries: QueryEventsDto){
         return this.eventService.findAll(queries)
     }
 
