@@ -8,7 +8,13 @@ async function bootstrap() {
 
   const config = app.get(ConfigService);
   const PORT = config.get<number>("PORT", 3000)
-
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    })
+  )
   await app.listen(PORT);
 }
 void bootstrap();

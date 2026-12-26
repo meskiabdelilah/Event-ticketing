@@ -1,10 +1,19 @@
-import { BadRequestException, HttpException, HttpStatus, Injectable, Param } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Param, Search } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Event } from './schemas/event.schema';
 import { eventNames } from 'process';
 import { UpdateEventDto } from './dto/update-event.dto';
+
+type FilterType = {
+    $or?:Record<string,RegExp>[]
+    category?: string
+    startDate?: {
+        $gte?: Date;
+        $lte?: Date;
+    }
+}
 
 @Injectable()
 export class EventsService {
@@ -27,8 +36,32 @@ export class EventsService {
         return this.eventsModel.create(eventData)
     }
 
-    async findAll() {
-        return  await this.eventsModel.find()
+    async findAll(queries:Partial<{search: string ,category: string, from:string, to:string, page: string, limit: number}>) {
+        const filter : FilterType = {}
+        if (queries.search) {
+            const regSearch = new RegExp(queries.search, 'i')
+            filter.$or = [
+                {title:regSearch},
+                {category:regSearch},
+            ]
+        }
+
+        if (queries.category) {
+            filter.category = queries.category
+        }
+
+        if (queries.from || queries.to) {
+            filter.startDate = {};
+            if (queries.from) {
+              filter.startDate.$gte = new Date(queries.from)
+                
+            }    
+           if (queries.to) {
+                filter.startDate.$lte = new Date(queries.to)
+            }
+        }
+        
+        return  await this.eventsModel.find(filter)
     }
 
     async findById(id: string) {
