@@ -19,4 +19,5 @@ export class Event {
     ticketCategories: TicketCategory[]
 }   
 
+
 export const EventSchema = SchemaFactory.createForClass(Event);
